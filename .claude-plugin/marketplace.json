@@ -1,0 +1,14 @@
+{
+  "name": "tinyworlds",
+  "owner": {
+    "name": "aimrdy"
+  },
+  "description": "The Tiny Worlds skill by aimrdy",
+  "plugins": [
+    {
+      "name": "tinyworlds",
+      "source": "./",
+      "description": "Build painted 3D places you can walk through, fly over and look down on, with Claude: a village, a battlefield and a dragon hospital with a selector, or your own. Made with WebGPU and Three.js."
+    }
+  ]
+}

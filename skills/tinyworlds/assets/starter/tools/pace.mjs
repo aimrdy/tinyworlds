@@ -1,0 +1,9 @@
+// How evenly the pictures come while the tavern opens and shuts: node tools/pace.mjs -> for each stretch the usual time between two pictures, the slowest ones, how many are late. The loop runs as it does for a person, only not held back to the rhythm of the screen
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }); p.on('pageerror', (e) => console.log(String(e).slice(0, 300)));
+await p.goto(process.env.PAGE ?? 'http://localhost:5250/'); await p.waitForFunction(() => window.__building?.ready, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+const log = await p.evaluate(async () => { const q = __building; q.fix.free = true /* as fast as it can */; const out = {}, press = (code) => dispatchEvent(new KeyboardEvent('keydown', { code, key: code }));
+  const run = (name, ms, key) => new Promise((done) => { if (key) press(key); const list = out[name] = [], t0 = performance.now(); let last = t0; const f = () => { const t = performance.now(); list.push([+(t - last).toFixed(1), q.houses.some((h) => h.house.moving) ? 1 : 0]); last = t; t - t0 < ms ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
+  await run('closed', 1500); await run('open 1st', 2500, 'Digit1'); await run('stands open', 1000); await run('shut', 2500, 'Home'); await run('open 2nd', 2500, 'Digit1'); return out; });
+for (const [n, all] of Object.entries(log)) for (const [m, name] of [[0, n], [1, n + ', moving']]) { const l = all.filter((x) => x[1] === m).map((x) => x[0]); if (l.length < 5) continue; const s = [...l].sort((a, b) => a - b); console.log(name.padEnd(22), `${l.length} pictures, usual ${s[s.length >> 1]} ms, slowest ${s.slice(-5).reverse().join(' ')}, over 16 ms: ${s.filter((x) => x > 16).length}`); }
+await b.close();

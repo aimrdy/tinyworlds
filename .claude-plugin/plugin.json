@@ -1,0 +1,22 @@
+{
+  "name": "tinyworlds",
+  "description": "Build painted 3D places you can walk through, fly over and look down on, with Claude: a village, a battlefield and a dragon hospital with a selector, or your own. Made with WebGPU and Three.js.",
+  "version": "1.0.0",
+  "author": {
+    "name": "aimrdy",
+    "url": "https://github.com/aimrdy"
+  },
+  "homepage": "https://github.com/aimrdy/tinyworlds",
+  "repository": "https://github.com/aimrdy/tinyworlds",
+  "license": "MIT",
+  "keywords": [
+    "threejs",
+    "webgpu",
+    "tsl",
+    "brush-strokes",
+    "painterly",
+    "diorama",
+    "environment",
+    "3d"
+  ]
+}

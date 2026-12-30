@@ -1,0 +1,16 @@
+// The mill at the end of the right wall. The wind that bends the reeds turns its sails: in a gust they go faster, and with them the great wheel and the stone inside.
+import { V } from '../ink/kit.js'; import { createHouse } from '../assemble.js'; import { people } from '../tavern/inside/people.js'; import { catBody, catTail } from '../tavern/yard.js'; import { gust } from '../room/wind.js';
+import { A, GO, leaf, CAP, EIGHT, LIGHTS, SAILS, ground, house, sails, turn } from './house.js'; import { FOLK, LAMPS, STONE, UP, rooms, shell, upper, wheel } from './inside.js';
+const RULE = {}; for (const i of EIGHT) { const n = V(Math.sin(turn(i)), 0, Math.cos(turn(i))); for (const s of 'abg') RULE[s + i] = [n]; }
+// it has stood in the wind for a long time
+const crooked = (p) => { if (p.y > 1.2) { const h = p.y - 1.2; p.x += 0.0035 * h * h - 0.006 * h; p.z -= 0.012 * h; } return p; };
+export function createMill({ body, wear, paint }) {
+  const h = createHouse({ body, wear, paint, rule: RULE, middle: { x: 0, y: 4, z: 0 }, warp: crooked, box: { x: [-2.6, 2.6], y: [0.9, CAP + 1.5], z: [-2.6, 2.6] } }), { all, part, put, shine, lamp } = h; LIGHTS.length = 0;
+  all(57, (k) => { ground(k); house(k); }); all(59, (k) => { shell(k); rooms(k); });
+  const s = Math.sin(SAILS.turn), c = Math.cos(SAILS.turn), arms = part(600, sails, { at: put(s * SAILS.out, SAILS.y + 0.03, c * SAILS.out), of: 'cap' }), gear = part(601, wheel, { at: put(STONE.x, UP, STONE.z), of: 'in2' }), stone = part(602, upper, { at: put(STONE.x, UP, STONE.z), of: 'in2' }), cat = part(603, catBody, { at: V(-0.95, UP + 0.4, 0.68), of: 'in2', small: true }), tail = part(604, catTail, { parent: cat, at: V(-0.27, 0.13, 0), of: 'in2', small: true }); cat.rotation.y = -0.6; cat.scale.setScalar(0.95); arms.rotation.order = 'YXZ';
+  h.door({ seed: 690, at: [0, A.y, A.r], w: GO.w, leaf, of: 'a0' });
+  const folk = people(h, FOLK, 610); for (const [x, y, z] of LIGHTS) shine('a0', put(x, y, z), 0.6, 0.34); { const [a, b] = LIGHTS; lamp('a0', (a[0] + b[0]) / 2, a[1], a[2] + 0.2, 1.0, 3.2); } for (const l of LAMPS) { if (l.halo) shine(l.part, put(...l.at), l.halo, l.scribble); lamp(l.part, ...l.at, l.power, l.reach, l.color); }
+  h.done(); const { update } = h; let angle = 0.5, goal = null, pace = 1; return Object.assign(h, { view: { yaw: 0.35, pitch: 0.2, zoom: 1.7, x: body.position.x, y: -4.7, z: body.position.z },
+    // in a gust they go faster. While one looks into the mill they rest, crossed, so that nothing passes before the open rooms
+    update(t, dt, eye, still) { update(dt, eye, still); if (h.open) { const to = Math.PI / 4 + Math.floor((angle - 0.15 - Math.PI / 4) / (Math.PI / 2) + 1e-6) * (Math.PI / 2); goal ??= to; angle = still ? Math.PI / 4 : angle + (goal - angle) * Math.min(1, dt * 1.6); } else { goal = null; pace = still ? 1 : Math.min(1, pace + dt * 0.4); angle = still ? 0.5 - t * 0.62 : angle - dt * pace * (0.62 + 0.11 * Math.cos(t * 0.31) + 0.12 * Math.cos(t * 0.53 + 1)); } if (h.open) pace = 0; const g = gust(body.position.x, body.position.z, t); arms.rotation.set(-SAILS.lean * 0.6 + 0.004 * g * Math.sin(t * 5), SAILS.turn, angle); gear.rotation.y = -angle * 1.6; stone.rotation.y = -angle * 4.2; tail.rotation.set(0.35 * Math.sin(t * 1.1), 0, 0.12 * Math.sin(t * 1.7)); cat.scale.y = 0.95 * (1 + 0.02 * Math.sin(t * 1.5)); folk(t); } });
+}

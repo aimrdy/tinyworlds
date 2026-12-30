@@ -1,0 +1,3 @@
+// The colours of the smithy: the same woods as the tavern, but colder stone, soot, and a roof of burnt red instead of the green one. What glows, glows deeper
+export const S = { roof: ['#8f4f41', '#84463b', '#9d5c4b', '#793d36', '#a5644e', '#8a5548'], moss: ['#7a6a4a', '#86704a'], ridge: ['#63333a', '#6e3a3c'], under: '#472a2c', stone: ['#8a8790', '#7c7a86', '#9a959a', '#716f7c', '#a19a98'], quoin: ['#a39c9c', '#968f93', '#b0a7a2'], plaster: ['#d5c3a4', '#cfbc9c'], soot: ['#4a4650', '#423e49', '#55505a'], coal: ['#2c2830', '#37313a', '#241f28'], ember: ['#ff7a2a', '#ff9a3c', '#ff5a1e'], iron: '#4a4a56', steel: '#a9b4c0', leather: ['#8a5236', '#7a452e'], ore: ['#6fb6cf', '#5a9cc0', '#8fd0d8'] };
+export const HOT = '#ff8436';

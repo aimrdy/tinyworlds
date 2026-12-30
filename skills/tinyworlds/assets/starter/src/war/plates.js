@@ -1,0 +1,22 @@
+// Iron: the pieces the giants, their guns and their wrecks are made of. Colours of both sides.
+import { T, TAU, V, box, lathe, lerp, loft, lump, plate, sheet, tube } from '../ink/kit.js';
+const M = Math; export const soft = { crease: 0.2, smooth: 0.2 };
+export const W = {
+  iron: ['#4a454c', '#423e46', '#524c51'], dark: '#2c2930', steel: ['#8b8788', '#7c797d', '#9a9592'], bare: '#b4aca2', rust: ['#8a5233', '#7a452c', '#985f3a'], brass: ['#c7943f', '#b98635'],
+  red: ['#a23e2d', '#953829', '#ad4833'], deepRed: '#76291f', ochre: ['#d29a43', '#c68c37'], blue: ['#2f6d78', '#2a636f', '#377884'], deepBlue: '#1f4a56', cream: ['#e2d2aa', '#d6c497'],
+  mud: ['#4d3d30', '#44352a', '#574637'], wet: ['#382c26', '#312621'], scorch: ['#2f2826', '#292322'], dry: ['#604e3d', '#574636'], grass: ['#525036', '#494730'], bag: ['#92795a', '#856e50', '#9c8464', '#77634a'], wood: ['#7c5b40', '#6d4f38', '#896649'], old: '#4a372b', cloth: '#b8a67f', bone: '#e9dcbc',
+};
+// a body of plates: levels [y, wide, deep, z, x], from below; every level an eight-sided ring with corners cut
+export const hull = (levels, cut = 0.24) => loft(levels.map(([y, w, d, z = 0, x = 0]) => { const c = M.min(w, d) * cut, a = w / 2, b = d / 2; return [[a - c, b], [a, b - c], [a, -b + c], [a - c, -b], [-a + c, -b], [-a, -b + c], [-a, b - c], [-a + c, b]].map(([p, q]) => [x + p, y, z + q]); }));
+export const rivets = (k, list, r = 0.045, color = W.iron, look = {}) => { for (const [x, y, z, n = [0, 0, 1]] of list) k.put(lump(r, () => 1, 4, 6), { m: T(x, y, z, 0, 0, 0, [n[0] ? 0.7 : 1, n[1] ? 0.7 : 1, n[2] ? 0.7 : 1]), color, line: 0.35, dab: 0, ...soft, ...look }); };
+export const row = (a, b, n, normal) => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0.5; return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), normal]; });
+// a flat plate with bent borders and a trim round it. pts: its outline (x, y), it looks along z
+export function shieldPlate(k, pts, { d = 0.1, color, trim = null, w = 0.09, bolts = true, ...look }) { k.put(plate(pts, d), { color, line: 0.95, dab: 1.3, vary: 0.02, ...look }); if (trim) pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; k.put(tube([[...p, d / 2], [...q, d / 2]], w * 0.55, 5, { flat: 0.6 }), { color: trim, line: 0.55, vary: 0.02 }); }); if (bolts) { const [a, b] = pts.reduce(([x, y], [p, q]) => [x + p / pts.length, y + q / pts.length], [0, 0]); rivets(k, pts.map(([x, y]) => [lerp(x, a, 0.17), lerp(y, b, 0.17), d / 2 + 0.01]), 0.04, trim ?? W.iron); } }
+export const pipe = (k, path, r, color = W.iron, look = {}) => k.put(tube(path, r, 7), { color, line: 0.8, ...soft, ...look });
+export const joint = (k, r, wide, m, color = W.iron) => { k.in(m, () => { k.put(lathe([[r * 0.82, -wide / 2], [r, -wide / 2 + 0.06], [r, wide / 2 - 0.06], [r * 0.82, wide / 2]], 13), { m: T(0, 0, 0, 0, 0, M.PI / 2), color, line: 0.9 }); for (const s of [-1, 1]) k.put(lathe([[r * 0.45, 0], [r * 0.45, 0.05], [r * 0.2, 0.08]], 8), { m: T(s * wide / 2, 0, 0, 0, 0, -s * M.PI / 2), color: W.brass, line: 0.7 }); }); };
+// mud that clings to what wades through it: list of [x, y, z, size, turned]
+export const caked = (k, list) => { for (const [x, y, z, s, a = 0] of list) k.put(lump(s, (d) => 0.8 + 0.2 * M.sin(d[0] * 7 + d[1] * 5 + s * 40), 5, 9), { m: T(x, y, z, 0, a, 0, [1, 0.75, 0.32]), color: W.mud, line: 0.4, vary: 0.06, ...soft }); };
+// bare metal where something struck
+export const scars = (k, list, normal = [0, 0, 1]) => { for (const [a, b] of list) { k.stroke([a, a.map((v, i) => (v + b[i]) / 2 + 0.01), b], { w: 1.7, ink: '#cdbfae', normal }); k.stroke([a.map((v, i) => v + (i === 1 ? -0.035 : 0)), b.map((v, i) => v + (i === 1 ? -0.035 : 0))], { w: 1.1, ink: '#2a2024', normal }); } };
+export const wheel = (k, r, color = W.wood) => { k.put(lathe([[r * 0.84, -0.045], [r, -0.05], [r, 0.05], [r * 0.84, 0.045], [r * 0.84, -0.045]], 18), { m: T(0, 0, 0, 0, 0, M.PI / 2), color: W.iron, line: 0.9 }); for (let i = 0; i < 8; i++) k.put(box(0.045, r * 0.8, 0.07), { m: T(0, 0, 0, (i / 8) * TAU).multiply(T(0, r * 0.45, 0)), color, line: 0.7, grain: [0, 1, 0] }); k.put(lathe([[0.09, -0.12], [0.12, -0.04], [0.12, 0.04], [0.09, 0.12]], 10), { m: T(0, 0, 0, 0, 0, M.PI / 2), color: W.brass, line: 0.8 }); };
+export const bag = (k, x, y, z, a, s = 1) => k.put(lump(0.2 * s, (d) => 1 - 0.1 * M.abs(d[0]) + 0.05 * M.sin(d[0] * 9 + d[2] * 6 + x * 9), 5, 10), { m: T(x, y, z, k.j(0.12), a, k.j(0.1), [1.25, 0.56, 0.82]), color: W.bag, line: 0.85, vary: 0.08, ...soft });
